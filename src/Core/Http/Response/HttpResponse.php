@@ -5,12 +5,20 @@ namespace Stella\Core\Http\Response;
 class HttpResponse implements Response
 {
     public function __construct(
-        private int $statusCode = 200,
-        private array $headers = [],
-    ) {
-        $this->validateStatusCode($statusCode);
-        $this->validateHeaders($headers);
-    }
+        private int $statusCode = 200 {
+            set(int $value) {
+                $this->validateStatusCode($value);
+                $this->statusCode = $value;
+            }
+        },
+
+        private array $headers = [] {
+            set(array $value) {
+                $this->validateHeaders($value);
+                $this->headers = $value;
+            }
+        }
+    ) {}
 
     protected function getContent(): string
     {
@@ -24,28 +32,22 @@ class HttpResponse implements Response
 
     public function withHeader(string $name, string $value): static
     {
-        $this->validateHeader($name, $value);
-
         $clone = clone $this;
-        $clone->headers[$name] = $value;
+        $clone->headers = [...$clone->headers, $name => $value];
 
         return $clone;
     }
 
     public function withHeaders(array $headers): static
     {
-        $this->validateHeaders($headers);
-
         $clone = clone $this;
-        $clone->headers = [...$this->headers, ...$headers];
+        $clone->headers = [...$clone->headers, ...$headers];
 
         return $clone;
     }
 
     public function withStatusCode(int $statusCode): static
     {
-        $this->validateStatusCode($statusCode);
-
         $clone = clone $this;
         $clone->statusCode = $statusCode;
 
