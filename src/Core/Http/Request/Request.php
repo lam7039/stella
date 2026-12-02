@@ -3,18 +3,18 @@
 namespace Stella\Core\Http\Request;
 
 //TODO: split methods off into traits
-class Request
+readonly class Request
 {
-    private readonly ?RequestMethod $method;
-    private readonly array $json;
-    private readonly array $input;
+    private ?RequestMethod $method;
+    private array $json;
+    private array $input;
 
     private function __construct(
-        private readonly array $server,
-        private readonly array $query,
-        private readonly array $post,
-        private readonly string $body,
-        private readonly array $headers
+        private array $server,
+        private array $query,
+        private array $post,
+        private string $body,
+        private array $headers
     )
     {
         $this->method = RequestMethod::tryFrom($this->server['REQUEST_METHOD'] ?? '');
@@ -150,16 +150,20 @@ class Request
 
     public function isJson(): bool
     {
+        $contentType = $this->header('Content-Type', '');
+
         return str_starts_with(
-            $this->header('Content-Type', ''),
+            strtolower($contentType),
             'application/json'
         );
     }
 
     public function acceptsJson(): bool
     {
+        $acceptHeader = $this->header('Accept', '');
+
         return str_contains(
-            $this->header('Accept', ''),
+            strtolower($acceptHeader),
             'application/json'
         );
     }
