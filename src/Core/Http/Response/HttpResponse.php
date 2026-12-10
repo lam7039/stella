@@ -33,7 +33,7 @@ class HttpResponse implements Response
     public function withHeader(string $name, string $value): static
     {
         $clone = clone $this;
-        $clone->headers = [...$clone->headers(), $name => $value];
+        $clone->headers = [...$clone->headers, $name => $value];
 
         return $clone;
     }
@@ -41,7 +41,7 @@ class HttpResponse implements Response
     public function withHeaders(array $headers): static
     {
         $clone = clone $this;
-        $clone->headers = [...$clone->headers(), ...$headers];
+        $clone->headers = [...$clone->headers, ...$headers];
 
         return $clone;
     }
